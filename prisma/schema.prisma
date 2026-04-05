@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Dashboard {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  isPreset    Boolean  @default(false)
+  layoutJson  String
+  widgetsJson String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AlertRule {
+  id             String              @id @default(cuid())
+  name           String
+  keyword        String?
+  category       String?
+  minSeverity    Int?
+  country        String?
+  enabled        Boolean             @default(true)
+  lastTriggeredAt DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  notifications  AlertNotification[]
+}
+
+model AlertNotification {
+  id        String    @id @default(cuid())
+  ruleId    String?
+  rule      AlertRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  title     String
+  body      String
+  eventId   String
+  sourceUrl String?
+  read      Boolean   @default(false)
+  createdAt DateTime  @default(now())
+}
+
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+enum ProviderSourceKind {
+  EVENT
+  WEBCAM
+  TOOL
+  LINK
+}
+
+enum ProviderRunStatus {
+  SUCCESS
+  ERROR
+}
+
+model ProviderSource {
+  id              String             @id @default(cuid())
+  key             String             @unique
+  name            String
+  kind            ProviderSourceKind
+  category        String?
+  enabled         Boolean            @default(true)
+  isDefault       Boolean            @default(true)
+  coverageRegion  String?
+  coverageCountry String?
+  requiresApiKey  Boolean            @default(false)
+  description     String?
+  configJson      String             @default("{}")
+  runs            ProviderRun[]
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([kind, enabled])
+  @@index([category, enabled])
+}
+
+model ProviderRun {
+  id           String            @id @default(cuid())
+  sourceId     String
+  source       ProviderSource    @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  status       ProviderRunStatus
+  startedAt    DateTime          @default(now())
+  finishedAt   DateTime?
+  durationMs   Int?
+  itemCount    Int?
+  errorMessage String?
+  usedFallback Boolean           @default(false)
+  metadataJson String            @default("{}")
+
+  @@index([sourceId, startedAt])
+}
+
+model ProviderPreset {
+  id             String   @id @default(cuid())
+  name           String   @unique
+  description    String?
+  sourceKeysJson String
+  panelLayoutJson String   @default("[]")
+  isSystem       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+enum WebcamProvider {
+  CURATED
+  WSDOT
+  CALTRANS_CCTV
+  ONTARIO_511
+  NZTA_TRAFFIC
+  DIGITRAFFIC_FI
+  VANCOUVER_OPENDATA
+  OHGO
+  FAA_WEATHERCAMS
+}
+
+model WebcamSource {
+  id           String         @id @default(cuid())
+  provider     WebcamProvider
+  externalId   String
+  name         String
+  pageUrl      String
+  streamUrl    String?
+  thumbnailUrl String?
+  country      String
+  region       String
+  city         String
+  lat          Float?
+  lng          Float?
+  tagsJson     String         @default("[]")
+  metadataJson String         @default("{}")
+  isActive     Boolean        @default(true)
+  lastSyncedAt DateTime?
+  checks       WebcamCheck[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@unique([provider, externalId])
+  @@index([provider, isActive])
+}
+
+model WebcamCheck {
+  id           String       @id @default(cuid())
+  sourceId      String
+  source        WebcamSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  available     Boolean
+  statusCode    Int?
+  statusDetail  String?
+  checkedAt     DateTime     @default(now())
+
+  @@index([sourceId, checkedAt])
+}
