@@ -136,8 +136,37 @@ Each adapter has error handling and mock fallback data to keep the UI functional
    npm run dist:exe
    ```
 4. Output artifacts:
-   - `dist/openwatch-osint-0.1.0-setup.exe`
+   - `dist/OpenWatch-OSINT-Setup-0.1.0-x64.exe`
+   - `dist/OpenWatch-OSINT-Portable-0.1.0-x64.exe`
    - `dist/win-unpacked/OpenWatch OSINT.exe`
+
+## GitHub Releases
+
+- Repo: `https://github.com/rlukenbaugh/openwatch-osint`
+- Manual publish command:
+  ```bash
+  npm run publish:win
+  ```
+
+## GitHub Actions Desktop Releases
+
+The repo includes a Windows release workflow at `.github/workflows/desktop-release.yml`.
+
+Recommended release flow:
+
+1. Bump the version in `package.json`.
+2. Push a matching git tag such as `v0.1.1`, or trigger the workflow manually from GitHub Actions.
+3. The workflow will:
+   - run `npm ci`
+   - lint the app
+   - build and publish the signed Windows release
+   - upload the portable `.exe`
+   - apply polished GitHub release notes
+
+Repository secrets required for signed CI releases:
+
+- `CSC_LINK`
+- `CSC_KEY_PASSWORD`
 
 ## Workspace Notes
 

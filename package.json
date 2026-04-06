@@ -14,14 +14,16 @@
     "dev": "next dev",
     "build": "next build",
     "build:web": "node -e \"const fs=require('fs'); if (fs.existsSync('.next')) fs.rmSync('.next',{recursive:true,force:true});\" && npm run db:prepare:sqlite && next build && npm run prepare:electron",
-    "build:win": "npm run build:web && electron-builder --win nsis",
+    "build:win": "npm run build:web && electron-builder --win nsis portable",
     "start": "next start",
     "start:desktop": "electron .",
     "lint": "next lint",
     "prepare:electron": "node scripts/prepare-electron.mjs",
     "dist:win": "npm run build:win",
+    "publish:win": "npm run build:web && electron-builder --win nsis portable --publish always",
     "dist:dir": "npm run build:web && electron-builder --dir",
     "dist:exe": "npm run build:web && electron-packager . OpenWatch-OSINT --platform=win32 --arch=x64 --out=dist --overwrite --asar.unpackDir=electron-build --prune=true --ignore=\"^.*[\\\\/]openwatch-osint[\\\\/](dist|release)([\\\\/]|$)\"",
+    "release:notes": "node scripts/render-release-notes.mjs",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
@@ -110,6 +112,12 @@
         ]
       }
     ],
+    "publish": {
+      "provider": "github",
+      "owner": "rlukenbaugh",
+      "repo": "openwatch-osint",
+      "releaseType": "release"
+    },
     "win": {
       "icon": "build/icon.ico",
       "signAndEditExecutable": false,
@@ -119,14 +127,23 @@
           "arch": [
             "x64"
           ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
         }
       ],
-      "artifactName": "openwatch-osint-${version}-setup.${ext}"
+      "artifactName": "OpenWatch-OSINT-Setup-${version}-${arch}.${ext}"
     },
     "nsis": {
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "OpenWatch-OSINT-Portable-${version}-${arch}.${ext}"
     }
   }
 }
